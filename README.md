@@ -9,6 +9,7 @@ Drei Dateien, keine Abhängigkeiten, kein Build. `index.html` im Browser öffnen
 | `index.html` | Seite samt Wettkampfdaten im Datenblock |
 | `hallen.js` | 202 Kletter- und Boulderhallen mit Koordinaten, Prüf-URL und Datum des letzten Abrufs |
 | `plz.csv` | 8.298 deutsche Postleitzahlen mit Koordinaten, Grundlage der Umkreissuche |
+| `logos/` | Favicons der Hallenseiten, 141 Dateien für 167 Hallen |
 
 Die Startseite zeigt eine Deutschlandkarte als Boulderwand: jeder Wettkampf ist ein Griff an seinem Ort, rosa läuft gerade, blau kommt noch. Darunter Karten zum Suchen, Filtern, Sortieren und Merken. Über die eigene Postleitzahl lässt sich ein Umkreis setzen, der für Karte, Wettkampfliste und Hallenliste zugleich gilt.
 
@@ -23,6 +24,14 @@ Das Kernproblem: **Gerade die Cups mit Ü40-Wertung stehen weder auf der Startse
 Der Datenblock steht in `index.html` zwischen den Kommentaren `=== DATENBLOCK` und `=== ENDE DATENBLOCK` als JavaScript-Array `EVENTS`. Alles darüber ist Layout, alles darunter Render- und Sortierlogik. Vergangene Termine bleiben im Datenblock stehen und werden zur Laufzeit ausgeblendet, der Text oben auf der Seite rechnet sich selbst aus den Daten.
 
 Neue Hallen gehören nach `hallen.js`, inklusive `lat` und `lon`, sonst fehlen sie in der Umkreissuche.
+
+### Logos
+
+Das Feld `logo` nennt eine Datei in `logos/`. Die Dateien sind einmalig geholte Favicons der jeweiligen Hallenseite und liegen lokal im Repo, damit die Seite beim Aufruf nichts von fremden Servern nachlädt und keine Besucherdaten dorthin abfließen. Ketten teilen sich eine Datei, etwa alle Boulderwelt-Standorte.
+
+Fehlt das Feld oder lässt sich die Datei nicht laden, zeigt die Seite ein Namenskürzel in einer aus dem Namen abgeleiteten Farbe. Es bleibt also nie ein leerer Platz.
+
+Die Logos sind Marken der jeweiligen Betreiber und stehen hier allein zur Kennzeichnung der verlinkten Halle.
 
 ### Felder je Event
 

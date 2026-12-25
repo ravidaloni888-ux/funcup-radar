@@ -135,7 +135,10 @@ summary h2{font-size:clamp(18px,3vw,24px)}
 details p{max-width:70ch}details .pending{margin:8px 0 24px}details .pending li{background:var(--card)}
 details .pending .name{order:0}details .pending .when{order:1;font-size:15px;font-weight:400}
 .sources{display:flex;flex-wrap:wrap;gap:0 18px;padding:8px 0 24px}
-.sources a{color:var(--link);display:inline-flex;align-items:center;min-height:44px}.sources span{align-self:center}
+.sources a{color:var(--link)}
+.sources .src{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.logo{flex:none;width:22px;height:22px;border-radius:6px;object-fit:contain;background:#fff}
+i.logo{display:grid;place-items:center;font:700 10px/1 Figtree,Arial,sans-serif;font-style:normal;color:#fff;background:hsl(var(--h,0) 42% 46%)}
 footer{background:#1a1610;color:#fff;padding-block:22px;font-size:15px}footer .in{display:flex;flex-wrap:wrap;gap:6px 24px}
 </style>
 <section class="watch"><div class="in"><h2>Erwartet, aber noch nicht ausgeschrieben</h2>
@@ -728,7 +731,15 @@ else{
     const p=document.createElement("p"),b=document.createElement("strong"),d=document.createElement("div");
     b.textContent=L.length+(L.length===1?" Halle ":" Hallen ")+(o.km==null?"in ganz Deutschland, sortiert ab PLZ "+o.plz:"im Umkreis von "+o.km+" km um PLZ "+o.plz);
     p.append(b);d.className="sources";
-    for(const h of L){const ok=/^https?:/.test(h.url),e=document.createElement(ok?"a":"span");if(ok){e.href=h.url;e.target="_blank";e.rel="noopener"}e.textContent=h.name+(h.name.includes(h.ort)?"":", "+h.ort)+" ("+h.d+" km)";d.append(e)}
+    const mono=n=>n.replace(/[^\p{L}\p{N} ]/gu," ").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
+    const hue=n=>{let x=7;for(const c of n)x=(x*31+c.charCodeAt(0))%360;return x};
+    const kuerzel=n=>{const i=document.createElement("i");i.className="logo";i.textContent=mono(n);i.style.setProperty("--h",hue(n));i.setAttribute("aria-hidden","true");return i};
+    for(const h of L){const ok=/^https?:/.test(h.url),e=document.createElement(ok?"a":"span");e.className="src";if(ok){e.href=h.url;e.target="_blank";e.rel="noopener"}
+      let mark;
+      if(h.logo){mark=document.createElement("img");mark.className="logo";mark.src="logos/"+h.logo;mark.alt="";mark.loading="lazy";mark.width=22;mark.height=22;mark.addEventListener("error",()=>mark.replaceWith(kuerzel(h.name)),{once:true})}
+      else mark=kuerzel(h.name);
+      const t=document.createElement("span");t.textContent=h.name+(h.name.includes(h.ort)?"":", "+h.ort)+" ("+h.d+" km)";
+      e.append(mark,t);d.append(e)}
     list.replaceChildren(p,d);
   });
 }
