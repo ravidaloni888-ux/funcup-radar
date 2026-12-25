@@ -2,7 +2,15 @@
 
 Übersicht offener Boulder-Wettkämpfe in Deutschland, bei denen Hobby- und Breitensportstarts vorgesehen sind. Sortier- und filterbar nach Ü40-Wertung, Startgebühr, Quali-Format, Halle, Ort, Datum, Schwierigkeitsbandbreite und geschätzter Fahrzeit ab Darmstadt-Eberstadt.
 
-Eine einzelne HTML-Datei, keine Abhängigkeiten, kein Build. `index.html` im Browser öffnen genügt.
+Drei Dateien, keine Abhängigkeiten, kein Build. `index.html` im Browser öffnen genügt.
+
+| Datei | Inhalt |
+|---|---|
+| `index.html` | Seite samt Wettkampfdaten im Datenblock |
+| `hallen.js` | 202 Kletter- und Boulderhallen mit Koordinaten, Prüf-URL und Datum des letzten Abrufs |
+| `plz.csv` | 8.298 deutsche Postleitzahlen mit Koordinaten, Grundlage der Umkreissuche |
+
+Die Startseite zeigt eine Deutschlandkarte als Boulderwand: jeder Wettkampf ist ein Griff an seinem Ort, rosa läuft gerade, blau kommt noch. Darunter Karten zum Suchen, Filtern, Sortieren und Merken. Über die eigene Postleitzahl lässt sich ein Umkreis setzen, der für Karte, Wettkampfliste und Hallenliste zugleich gilt.
 
 ## Warum es das gibt
 
@@ -12,7 +20,9 @@ Das Kernproblem: **Gerade die Cups mit Ü40-Wertung stehen weder auf der Startse
 
 ## Aufbau
 
-Der Datenblock steht in `index.html` zwischen den Kommentaren `=== DATENBLOCK` und `=== ENDE DATENBLOCK` als JavaScript-Array `EVENTS`. Alles darüber ist Layout, alles darunter Render- und Sortierlogik. Die Kennzahlen oben auf der Seite berechnen sich selbst aus den Daten.
+Der Datenblock steht in `index.html` zwischen den Kommentaren `=== DATENBLOCK` und `=== ENDE DATENBLOCK` als JavaScript-Array `EVENTS`. Alles darüber ist Layout, alles darunter Render- und Sortierlogik. Vergangene Termine bleiben im Datenblock stehen und werden zur Laufzeit ausgeblendet, der Text oben auf der Seite rechnet sich selbst aus den Daten.
+
+Neue Hallen gehören nach `hallen.js`, inklusive `lat` und `lon`, sonst fehlen sie in der Umkreissuche.
 
 ### Felder je Event
 
