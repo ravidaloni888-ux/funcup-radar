@@ -770,7 +770,7 @@ const findLogo=(()=>{
     for(const h of L){let x=0;for(const w of h.t)if(t.has(w))x++;if(!x)continue;if(h.o&&c&&h.o===c)x+=1.5;if(x>sc){sc=x;best=h.logo}}
     return sc>=1.5?best:null};
 })();
-const mark=(name,city)=>{const l=findLogo(name,city);return l
+const hallLogoTag=(name,city)=>{const l=findLogo(name,city);return l
   ?`<img class="logo" src="logos/${l}" alt="" loading="lazy" width="22" height="22" data-mono="${esc(mono(name))}" data-hue="${hue(name)}">`
   :`<i class="logo" aria-hidden="true" style="--h:${hue(name)}">${esc(mono(name))}</i>`};
 const days=n=>n===1?"1 Tag":n+" Tage";
@@ -831,7 +831,7 @@ function card(e){
   const on=S.open.includes(e.key),f=fav.includes(e.key);
   return `<article class="card ${e.st}" id="e${e.i}"><div class="bib"><div><strong>${esc(e.dateLabel)}</strong><small>${status(e)}${e.dateSpan?" · "+esc(e.dateSpan):""}</small></div>
 <button type="button" class="star" data-fav="${e.i}" aria-pressed="${f}" aria-label="Merken: ${nice(e.event)}"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8Z"/></svg></button></div>
-<div class="body"><h3>${nice(e.event)}</h3><p class="where">${mark(e.hall,e.city)}${esc(e.hall)}, ${esc(e.city)} (${esc(e.state)})</p>
+<div class="body"><h3>${nice(e.event)}</h3><p class="where">${hallLogoTag(e.hall,e.city)}${esc(e.hall)}, ${esc(e.city)} (${esc(e.state)})</p>
 <dl>${fact("Fahrzeit",hm(e.drive)+(e.km?" · "+e.km+" km":""),e.drive==null)}${fact("Startgebühr",e.fee===0?"kostenlos":e.fee==null?"nicht veröffentlicht":esc(e.fee)+" €",e.fee==null)}${fact("Ü40-Wertung",e.ue40===true?"ja":e.ue40===false?"keine":"offen",e.ue40!==true)}${fact("Quali",e.quali===true?"ja":e.quali===false?"nein, offen für alle":"offen",e.quali==null)}${e.levels?fact("Level",esc(e.levels)):""}</dl>
 <p class="note${on?" on":""}">${nice(e.note)}</p><div class="act"><a href="${esc(e.url)}" target="_blank" rel="noopener">Zur Ausschreibung ↗</a><button type="button" data-more="${e.i}" aria-expanded="${on}">${on?"Weniger":"Mehr lesen"}</button></div></div></article>`}
 document.getElementById("list").addEventListener("error",ev=>{
