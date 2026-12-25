@@ -1,0 +1,977 @@
+<title>Funcup-Radar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --ground: #e9eaec;
+    --surface: #fbfbfc;
+    --surface-2: #f2f3f5;
+    --ink: #191b1e;
+    --muted: #676c73;
+    --faint: #949aa1;
+    --line: #d2d5d9;
+    --line-soft: #e2e5e8;
+    --accent: #1d4f7c;
+    --accent-ink: #ffffff;
+    --accent-wash: #dde8f2;
+    --amber: #8f5605;
+    --amber-wash: #f4e7d2;
+    --green: #24623c;
+    --green-wash: #dceade;
+    --violet: #5b3f86;
+    --violet-wash: #e7e0f2;
+    --shadow: 0 1px 2px rgba(25, 27, 30, .07), 0 6px 18px -10px rgba(25, 27, 30, .22);
+
+    --f-disp: "IBM Plex Sans Condensed", "Helvetica Neue", Arial, sans-serif;
+    --f-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+    --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #131619;
+      --surface: #1b1f23;
+      --surface-2: #23282d;
+      --ink: #e7eaec;
+      --muted: #9aa2aa;
+      --faint: #767e86;
+      --line: #2c3238;
+      --line-soft: #252a30;
+      --accent: #74aade;
+      --accent-ink: #0f1418;
+      --accent-wash: #1d2b38;
+      --amber: #d9994a;
+      --amber-wash: #322718;
+      --green: #6fb98a;
+      --green-wash: #1a2a20;
+      --violet: #a891d4;
+      --violet-wash: #262032;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 6px 18px -10px rgba(0, 0, 0, .8);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #131619;
+    --surface: #1b1f23;
+    --surface-2: #23282d;
+    --ink: #e7eaec;
+    --muted: #9aa2aa;
+    --faint: #767e86;
+    --line: #2c3238;
+    --line-soft: #252a30;
+    --accent: #74aade;
+    --accent-ink: #0f1418;
+    --accent-wash: #1d2b38;
+    --amber: #d9994a;
+    --amber-wash: #322718;
+    --green: #6fb98a;
+    --green-wash: #1a2a20;
+    --violet: #a891d4;
+    --violet-wash: #262032;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 6px 18px -10px rgba(0, 0, 0, .8);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 20px 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  /* ---- header ---- */
+  header { display: flex; flex-direction: column; gap: 10px; }
+
+  .eyebrow {
+    font-family: var(--f-disp);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1 {
+    font-family: var(--f-disp);
+    font-size: clamp(30px, 5vw, 44px);
+    font-weight: 700;
+    letter-spacing: -.01em;
+    line-height: 1.05;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .lede {
+    margin: 0;
+    max-width: 62ch;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .anchor {
+    display: block;
+    max-width: 60ch;
+    font-family: var(--f-mono);
+    font-size: 12.5px;
+    color: var(--muted);
+    border-left: 2px solid var(--accent);
+    padding-left: 10px;
+  }
+  .anchor b { color: var(--ink); font-weight: 500; }
+
+  /* ---- readouts ---- */
+  .readouts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .readout {
+    flex: 1 1 150px;
+    padding: 12px 16px;
+    border-right: 1px solid var(--line-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .readout:last-child { border-right: 0; }
+  .readout .k {
+    font-family: var(--f-disp);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .readout .v {
+    font-family: var(--f-mono);
+    font-size: 19px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .readout .v small { font-size: 12px; color: var(--muted); font-weight: 400; }
+
+  /* ---- controls ---- */
+  .controls {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--ground);
+    padding: 10px 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  input[type="search"] {
+    flex: 1 1 230px;
+    min-width: 0;
+    font-family: var(--f-body);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 11px;
+  }
+  input[type="search"]::placeholder { color: var(--faint); }
+  input[type="search"]:focus-visible,
+  .chip:focus-visible,
+  th button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .chip {
+    font-family: var(--f-disp);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 12px;
+    cursor: pointer;
+  }
+  .chip:hover { color: var(--ink); border-color: var(--faint); }
+  .chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  /* ---- table ---- */
+  .tablewrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  table { border-collapse: collapse; width: 100%; min-width: 1000px; }
+
+  thead th {
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    padding: 0;
+    white-space: nowrap;
+  }
+  thead th button {
+    width: 100%;
+    font-family: var(--f-disp);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    padding: 10px 14px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  thead th button:hover { color: var(--ink); }
+  thead th[aria-sort] button { color: var(--accent); }
+  .arrow { font-family: var(--f-mono); font-size: 10px; opacity: .55; }
+  thead th[aria-sort] .arrow { opacity: 1; }
+
+  tbody td {
+    border-bottom: 1px solid var(--line-soft);
+    padding: 12px 14px;
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: var(--surface-2); }
+
+  .date { font-family: var(--f-mono); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .date .span { display: block; color: var(--muted); font-size: 11.5px; }
+
+  .ev { font-weight: 600; line-height: 1.35; }
+  .ev a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  .ev a:hover { text-decoration-color: var(--accent); }
+  .note { display: block; font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 3px; line-height: 1.4; }
+
+  .hall { line-height: 1.35; }
+  .hall .city { display: block; font-size: 12.5px; color: var(--muted); }
+
+  .fee, .drive { font-family: var(--f-mono); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fee.open, .drive.open { color: var(--faint); }
+  .drive .km { display: block; font-size: 11px; color: var(--faint); }
+
+  .badge {
+    display: inline-block;
+    font-family: var(--f-disp);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .b-yes { background: var(--amber-wash); color: var(--amber); }
+  .b-no  { background: var(--surface-2); color: var(--faint); border: 1px solid var(--line-soft); }
+  .b-quali { background: var(--violet-wash); color: var(--violet); }
+  .b-free { background: var(--green-wash); color: var(--green); }
+  .b-open { background: transparent; color: var(--faint); border: 1px dashed var(--line); }
+  .b-top { background: var(--accent); color: var(--accent-ink); }
+
+  .lvl { display: block; font-family: var(--f-mono); font-size: 12px; color: var(--muted); margin-top: 4px; max-width: 15ch; }
+  .lvl.open { margin-top: 0; color: var(--faint); }
+
+  /* reachability stripe encodes day-trip feasibility */
+  .reach { border-left: 3px solid transparent; }
+  .reach-near { border-left-color: var(--green); }
+  .reach-mid  { border-left-color: var(--accent); }
+  .reach-far  { border-left-color: var(--line); }
+
+  .empty { padding: 34px 16px; text-align: center; color: var(--muted); font-size: 14px; }
+
+  /* ---- lower sections ---- */
+  section.block {
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--surface);
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  h2 {
+    font-family: var(--f-disp);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .01em;
+    margin: 0;
+  }
+  section.block p { margin: 0; max-width: 72ch; color: var(--muted); font-size: 14px; }
+  section.block p strong { color: var(--ink); font-weight: 600; }
+
+  .pending { display: flex; flex-direction: column; gap: 0; }
+  .pending li {
+    list-style: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line-soft);
+    align-items: baseline;
+  }
+  .pending li:last-child { border-bottom: 0; }
+  .pending .name { font-weight: 600; font-size: 14px; }
+  .pending .name small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .pending .when { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+  ul.pending { margin: 0; padding: 0; }
+
+  .sources { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
+  .sources a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-wash); }
+  .sources a:hover { border-bottom-color: var(--accent); }
+
+  footer {
+    font-family: var(--f-mono);
+    font-size: 11.5px;
+    color: var(--faint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+
+  @media (max-width: 620px) {
+    .pending li { grid-template-columns: 1fr; }
+    .readout { flex-basis: 50%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Datenstand 30. Oktober 2026 &middot; von Hand gescannt</div>
+    <h1>Funcup-Radar</h1>
+    <p class="lede">Offene Boulder-Wettkämpfe in Deutschland, bei denen Hobby- und Breitensportstarts vorgesehen sind. Keine Kadermaßnahmen, keine reinen Kinder-Cups.</p>
+    <div class="anchor">Fahrzeiten ab <b>Darmstadt-Eberstadt</b> &middot; Pkw, ohne Verkehr, geschätzt</div>
+  </header>
+
+  <div class="readouts" id="readouts"></div>
+
+  <div class="controls">
+    <input type="search" id="q" placeholder="Suchen: Halle, Ort, Event …" aria-label="Suchen">
+    <div class="chips">
+      <button class="chip" data-filter="ue40" aria-pressed="false">Ü40-Wertung</button>
+      <button class="chip" data-filter="noquali" aria-pressed="false">ohne Quali</button>
+      <button class="chip" data-filter="lvl8" aria-pressed="false">bis Level 8</button>
+      <button class="chip" data-filter="near" aria-pressed="false">≤ 2 h</button>
+      <button class="chip" data-filter="free" aria-pressed="false">kostenlos</button>
+    </div>
+  </div>
+
+  <div class="tablewrap">
+    <table id="tbl">
+      <thead>
+        <tr>
+          <th data-key="start" aria-sort="ascending"><button type="button">Datum <span class="arrow">▲</span></button></th>
+          <th data-key="event"><button type="button">Wettkampf <span class="arrow">◆</span></button></th>
+          <th data-key="hall"><button type="button">Halle <span class="arrow">◆</span></button></th>
+          <th data-key="city"><button type="button">Ort <span class="arrow">◆</span></button></th>
+          <th data-key="ue40"><button type="button">Ü40 <span class="arrow">◆</span></button></th>
+          <th data-key="quali"><button type="button">Quali <span class="arrow">◆</span></button></th>
+          <th data-key="lvl8"><button type="button">Level <span class="arrow">◆</span></button></th>
+          <th data-key="feeSort"><button type="button">Startgebühr <span class="arrow">◆</span></button></th>
+          <th data-key="drive"><button type="button">Fahrzeit <span class="arrow">◆</span></button></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <section class="block">
+    <h2>Erwartet, aber noch nicht ausgeschrieben</h2>
+    <p>Hier stehen die Cups mit echter Altersklassenwertung. <strong>Kein einziger Termin in der Tabelle oben hat eine bestätigte Ü40-Wertung</strong>, diese fünf haben sie, nur fehlt noch das Datum. Die Hallen schreiben meist vier bis acht Wochen vorher aus, der Wochenscan prüft sie gezielt.</p>
+    <p>Auffällig: keiner dieser fünf ist über die Eventportale auffindbar. Sie laufen über eigene Wettkampf-Domains, Vereinsseiten oder Instagram. Wer nur kletter-event.de liest, sieht genau die Cups nicht, die eine Ü40-Wertung haben.</p>
+    <ul class="pending">
+      <li>
+      <li>
+        <span class="name">ROCK INN Masters <small>36 Boulderprobleme von Level 3 bis 8, Startklassen Kids 7–14, Damen und Herren sowie <strong>Damen und Herren Ü40</strong>. Quali tagsüber, großes Finale am Abend, Steinofenpizza und DJs, Tombola für alle Starter. Masters 9 ist gelaufen, die Ergebnisse stehen online, Masters 10 ist noch nicht datiert. Die Ausgabe im FRIZZ-Kalender lief an einem Samstag, den 10.05. Der Wettkampf wird auf masters.rockinn-wuerzburg.de geführt, nicht auf der Hallenwebsite.</small></span>
+        <span class="when">ROCK INN Würzburg &middot; ≈ 1:25 h &middot; Frühjahr erwartet</span>
+        <span><span class="badge b-yes">Ü40 fix</span></span>
+      </li>
+      <li>
+        <span class="name">Boulderliga Bayerischer Untermain <small>Winterliga über vier Qualirunden im Wechsel zwischen DAV Kletter- und Boulderzentrum und Sandstein Boulderhalle, 30 Boulder von leicht bis schwer. Klassen: HK, über 30 und Legends. 15 € plus Halleneintritt, Anmeldung über climbercontest.de. Saison 25/26 lief Dezember bis April.</small></span>
+        <span class="when">Aschaffenburg &middot; ≈ 50 Min &middot; ab Dezember erwartet</span>
+        <span><span class="badge b-yes">Altersklassen</span></span>
+      </li>
+      <li>
+        <span class="name">Full Haus Vol. 3 <small>Funcup mit eigener Ü40-Wertung, weiblich und männlich getrennt. Vol. 1 lief am 19.10.2024, Vol. 2 am 06.12.2025. Stand 29.09. ist keine Vol.-3-Seite angelegt. Die kürzeste Anfahrt im ganzen Radar.</small></span>
+        <span class="when">Boulderhaus Darmstadt &middot; ≈ 12 Min &middot; Herbst oder Winter erwartet</span>
+        <span><span class="badge b-yes">Ü40 fix</span></span>
+      </li>
+      <li>
+        <span class="name">Techniker Boulderliga, Regionalligen 2027 <small>Relax-, Power- und Ü40-Wertung. Nicht zu verwechseln mit den Bundesliga-Spieltagen oben, die ohne Altersklassen laufen. Termine erscheinen üblicherweise im Spätherbst.</small></span>
+        <span class="when">diverse Hallen &middot; ab Januar 2027</span>
+        <span><span class="badge b-yes">Ü40</span></span>
+      </li>
+      <li>
+        <span class="name">Saarlouis Open <small>Der Boulder-Wettkampf der Rocklands, 40 Boulder mit Quali und Finalshow. Die Ausgabe 2026 lief am 10.10., also knapp verpasst. Nicht zu verwechseln mit dem Rocklands Cup in der Tabelle, der ist Seilklettern. Ob das Saarlouis Open eine Ü40-Wertung führt wie der Cup, ist nicht veröffentlicht.</small></span>
+        <span class="when">Rocklands Saarlouis &middot; ≈ 1:55 h &middot; Oktober erwartet</span>
+        <span><span class="badge b-top">beobachtet</span></span>
+      </li>
+      <li>
+        <span class="name">Fight the Frost <small>Winter-Funcup der rockerei, dem DAV-Kletter- und Boulderzentrum Schwaben. Auf deine direkte Anfrage hat die Halle geantwortet: sie fahren mehrere FunCups, der nächste wird Fight the Frost sein und <strong>voraussichtlich verschiedene Wertungen beinhalten</strong>. „Voraussichtlich“ ist deren Wort, eine Ü40-Klasse ist damit nicht zugesagt. Format 2025: offener Quali-Zeitraum bis 19.02., Finaltag am 22.02. mit 30 weiteren Bouldern, Tombola, dazu ein Superfinale der Besten aus Quali und Finaltag. Teilnahmekarte gibt es an der Theke. Startgebühr und Klassen stehen auch für 2025 nirgends online.</small></span>
+        <span class="when">rockerei Stuttgart-Zuffenhausen &middot; ≈ 2:00 h &middot; Februar erwartet</span>
+        <span><span class="badge b-top">beobachtet</span></span>
+      </li>
+      <li>
+        <span class="name">SUPERMOVES Vol. 9 <small>Von dir zur Beobachtung vorgemerkt. Vol. 8 lief bereits am 26.09.2026, der Buchungskalender ist leer. Jährlicher Spaßwettkampf, ausdrücklich „für wirklich ALLE“: 40 Wettkampfboulder von grün bis schwarz, fliegender Start ab 11:00, Scorecard-Abgabe 17:30, Finale der besten sechs Frauen und Männer ab 19:00 an sechs Finalbouldern. Gewertet wird nur nach Frauen und Männern, <strong>eine Ü40-Klasse gibt es nicht</strong>. Preise 2026: 30 € mit Shirt bei früher Anmeldung, 19 € ohne Shirt, 25 € an der Tageskasse. Anmeldung ausschließlich online.</small></span>
+        <span class="when">Superblock Düsseldorf &middot; ≈ 2:20 h &middot; September 2027 erwartet</span>
+        <span><span class="badge b-top">beobachtet</span></span>
+      </li>
+      <li>
+        <span class="name">19. Bouldernacht, Gebühr und Klassen <small>Termin steht in der Tabelle, die Ausschreibung mit Startgebühr und Wertungsklassen fehlt noch.</small></span>
+        <span class="when">Kletterfabrik Köln &middot; 07.11.2026</span>
+        <span><span class="badge b-open">offen</span></span>
+      </li>
+      <li>
+        <span class="name">Boulderhaus³ 2027 <small>Team-Funcup in Dreierteams, gemischtgeschlechtlich, 60 Quali-Boulder über einen Monat. 2026 lief er im Juni und Juli für 10 € pro Person.</small></span>
+        <span class="when">Boulderhaus Darmstadt &middot; Sommer 2027</span>
+        <span><span class="badge b-quali">Quali + Finale</span></span>
+      </li>
+      <li>
+        <span class="name">Aschaffenburger Bouldercup <small>Eigenständiger Cup neben der Winterliga. Die Ergebnisseite auf climbercontest.de steht auf „coming soon“.</small></span>
+        <span class="when">Aschaffenburg &middot; ≈ 50 Min &middot; Termin offen</span>
+        <span><span class="badge b-open">offen</span></span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2>Geprüft, aktuell ohne offenen Wettkampf</h2>
+    <p>Diese Hallen und Städte sind abgeklopft und bleiben im Wochenscan. Was hier steht, ist der Stand vom 11.09.2026, nicht ein Urteil über die Halle.</p>
+    <ul class="pending">
+      <li><span class="name">Mainz</span><span class="when">Blockwerk: nur JuniorJam, Jahrgänge 2011 und jünger, 5 €</span><span><span class="badge b-no">nur Jugend</span></span></li>
+      <li><span class="name">Wiesbaden</span><span class="when">Wiesbadener Nordwand fährt „Routenrausch“, 14.09.–24.10.2026, Klassen Herren und Damen. Das ist aber ein Kletterwettkampf im Seil, kein Bouldern, deshalb nicht in der Tabelle. Der Ausschreibungstext nennt zudem zweimal „Finaltag 24.10.2025“, gemeint ist 2026. Studio Bloc: Bundesliga-Spieltag lief 28.02.–12.04.2026, vorbei.</span><span><span class="badge b-no">Lead, kein Boulder</span></span></li>
+      <li><span class="name">Karlsruhe</span><span class="when">Boulderwelt: keine Wettkampfankündigung, Bouldernight 28.02.2026 war ausgebucht</span><span><span class="badge b-no">nichts</span></span></li>
+      <li><span class="name">Würzburg</span><span class="when">DAV Kletterzentrum: nichts. ROCK INN führt die Masters separat, siehe oben</span><span><span class="badge b-no">nur DAV</span></span></li>
+      <li><span class="name">Fulda</span><span class="when">DAV Kletter- und Boulderzentrum: nur Umbau der Hauptwand, 21.–25.09.</span><span><span class="badge b-no">nichts</span></span></li>
+      <li><span class="name">Frankfurt</span><span class="when">Boulderwelt und DYNOCHROM: keine Wettkampftermine ausgeschrieben</span><span><span class="badge b-no">nichts</span></span></li>
+      <li><span class="name">Trier</span><span class="when">Blocschokolade fährt Monatswettkämpfe über blocsport, 50 bis 70 Boulder in einem Monat, 5 € Startgebühr, Kategorien nur Männer, Frauen, Divers. Termine liegen im Frühjahr, aktuell läuft keiner. Cube und Eifelblock schreiben nichts aus.</span><span><span class="badge b-no">Frühjahr, kein Ü40</span></span></li>
+      <li><span class="name">Erfurt</span><span class="when">Nordwand Erfurt fährt den Banana-Cup der Sektion Erfurt Alpin, nächster Termin 18.11.2026. Das ist ein Nachwuchswettkampf für 10 bis 17 Jahre, Teil von Thüringen- und Mitteldeutschem Cup. Keine Erwachsenenklasse.</span><span><span class="badge b-no">nur Jugend</span></span></li>
+      <li><span class="name">Darmstadt</span><span class="when">Boulderhaus: Boulderhaus³ lief im Juli, nächster Cup nicht datiert</span><span><span class="badge b-no">durch</span></span></li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2>Wie verlässlich das hier ist</h2>
+    <p><strong>Es gibt keinen zentralen Kalender für Funcups in Deutschland.</strong> Die Liste entsteht aus drei Wettkampfplattformen plus einem gezielten Scan einzelner Hallenseiten. Was nur auf Instagram angekündigt wird, fehlt hier systematisch.</p>
+    <p><strong>„Geschlossener Wettkampf“ heißt nicht immer, dass du nicht starten kannst.</strong> Beim Stuntmoves Finale ist der Team-Wettkampf für qualifizierte Athletinnen und Athleten reserviert, parallel läuft aber eine gewertete Open Session für alle. Solche Doppelformate stehen in den Ankündigungen selten sauber getrennt da.</p>
+    <p><strong>Die Anmeldeplattform ist oft die einzige Quelle.</strong> Viele Hallen schreiben ihre Cups nirgends aus, sondern legen sie direkt auf blocsport, Vertical Life oder climbercontest an. Die Hallenwebsite schweigt dann komplett. Genau so lief es bei Trier und Überlingen.</p>
+    <p><strong>Die Bundesliga-Spieltage sind der unterschätzte Teil der Liste.</strong> Elf der Einträge sind Stationen der Techniker Boulder Bundesliga. Trotz des Namens ist die Teilnahme kostenlos und offen für alle, ohne festen Wettkampftag: im Zeitraum vorbeikommen, vor Ort anmelden, die Liga-Boulder klettern. Altersklassen gibt es dort allerdings nicht.</p>
+    <p><strong>Level-Angaben sind hallenspezifisch und nicht vergleichbar.</strong> Level 8 im ROCK INN ist nicht dasselbe wie Level 8 bei Studio Bloc. Die Spalte sagt nur, was der Veranstalter selbst zur Bandbreite schreibt. Die meisten Cups schreiben gar keine Skala aus, sondern nur „alle Schwierigkeitsgrade" oder ungegradete Boulder; dort steht „nicht veröffentlicht", nicht etwa null.</p>
+    <p><strong>Ü40 für den Rest des Jahres: vier Termine, davon drei im Bouldern.</strong> Gravitation 12 in Köln am 14.11., Rainbow Rumble in Kempten am 28.11. mit der Klasse „Legends ü40“, und ZugZwang in Bexbach, inhaltlich eindeutig, aber mit unsicherem Datum. Dazu der Rocklands Cup in Saarlouis, der aber Seilklettern ist. Überlingen und Nürnberg sind gelaufen.</p>
+    <p><strong>Bei elf der 24 Termine ist die Klassenfrage schlicht offen.</strong> „Ü40 offen“ heißt nicht „kein Ü40“, sondern dass der Veranstalter die Wertungsklassen noch nicht veröffentlicht hat. Gravitation 12 stand hier wochenlang auf offen, bis ich die Ausschreibung vollständig statt nur im oberen Abschnitt gelesen habe.</p>
+    <p><strong>Ausschreibungen wachsen nach.</strong> Beim Nürnberger Bouldercup standen am 11.09. nur Termin und Kurzbeschreibung auf der Seite. Klassen, Preisstaffel und Zeitplan kamen erst mit dem Start der Voranmeldung am 18.09. dazu. Ein Termin, der beim ersten Fund dünn aussieht, wird deshalb jede Woche erneut vollständig gelesen, nicht nur einmal beim Anlegen.</p>
+    <p><strong>Die Einzel-Funcups häufen sich erst im Winterhalbjahr.</strong> Die großen mehrwöchigen Serien laufen von Januar bis Juli, dazwischen kommen Einzelveranstaltungen, die kurzfristig ausgeschrieben werden.</p>
+    <p><strong>Fahrzeiten sind Schätzungen</strong> aus Straßendistanz ab Darmstadt-Eberstadt, ohne Verkehr und ohne Pausen. Für belastbare Werte braucht es einen Routing-Dienst.</p>
+    <p><strong>Leere Felder sind ehrlich leer.</strong> Wo Startgebühr oder Ü40-Wertung offen steht, hat der Veranstalter dazu nichts veröffentlicht. Dort steht bewusst keine Schätzung.</p>
+    <div class="sources">
+      <span style="color:var(--faint)">Quellen:</span>
+      <a href="https://blocsport.net/contests/" target="_blank" rel="noopener">blocsport.net</a>
+      <a href="https://kletter-event.de/eventuebersicht/" target="_blank" rel="noopener">kletter-event.de</a>
+      <a href="https://boulder-bundesliga.de/boulder-bundesliga-stationen-26-27/" target="_blank" rel="noopener">boulder-bundesliga.de</a>
+      <a href="https://bouldersport.de/wettkaempfe/alle-wettkaempfe/" target="_blank" rel="noopener">bouldersport.de</a>
+      <a href="https://www.boulderhalle-e4.de/news-und-events/" target="_blank" rel="noopener">boulderhalle-e4.de</a>
+      <a href="https://www.boulderolymp.de/events-test" target="_blank" rel="noopener">boulderolymp.de</a>
+      <a href="https://masters.rockinn-wuerzburg.de/" target="_blank" rel="noopener">masters.rockinn-wuerzburg.de</a>
+      <a href="https://www.superblock.nrw/supermoves-vol-8/" target="_blank" rel="noopener">superblock.nrw</a>
+      <a href="https://rockerei-stuttgart.de/news/" target="_blank" rel="noopener">rockerei-stuttgart.de</a>
+      <a href="https://www.rocklands-climbing.com/events/" target="_blank" rel="noopener">rocklands-climbing.com</a>
+      <a href="https://stuntwerk.de/stuntmoves/" target="_blank" rel="noopener">stuntwerk.de</a>
+      <a href="https://www.alpenverein-aschaffenburg.de/artikel/Boulderliga-Bayerischer-Untermain-20252026/136790" target="_blank" rel="noopener">alpenverein-aschaffenburg.de</a>
+      <a href="https://www.kletterfabrik.koeln/bouldernnacht.html" target="_blank" rel="noopener">kletterfabrik.koeln</a>
+      <a href="https://www.boulderhaus.net/darmstadt/events/" target="_blank" rel="noopener">boulderhaus.net</a>
+      <a href="https://studiobloc.de/blog/" target="_blank" rel="noopener">studiobloc.de</a>
+    </div>
+  </section>
+
+  <footer>
+    <span id="count"></span>
+    <span>Nächster Scan: Montag</span>
+  </footer>
+</div>
+
+<script>
+/* === DATENBLOCK — wird vom Wochenscan ersetzt ============================ */
+const EVENTS = [
+  {
+    start: "2026-11-21", end: "2026-11-21",
+    dateLabel: "21.11.", dateSpan: "Open Session 16:00–19:00",
+    event: "Stuntmoves Finale 2026",
+    url: "https://stuntwerk.de/stuntmoves/",
+    note: "Zwei Dinge an einem Tag. Der Team-Wettkampf der 72 Athletinnen und Athleten aus neun Standortteams ist geschlossen, dafür muss man sich über die Standort-Sessions qualifiziert haben. Die OPEN SESSION von 16:00 bis 19:00 ist dagegen offen für alle, kostenlos, ohne Anmeldung, und sie wird gewertet, es gibt eine eigene Siegerehrung. 30 Challenges aus Bouldern, Parkour und Ninja, also kein reiner Boulderwettkampf. Kategorien nur Frauen und Männer, keine Altersklassen. Nach oben keine Altersgrenze. Einlass 15:00, Superfinale ab 21:00, After-Show-Party ab 23:00. Laut Ankündigung die letzte Ausgabe. Der Wertungsmodus der Open Session über BoulderHub war beim Abruf noch nicht veröffentlicht.",
+    hall: "Stuntwerk Köln-Mülheim", city: "Köln", state: "NRW",
+    ue40: false, quali: false,
+    levels: "Boulder, Parkour, Ninja", lvl8: null,
+    fee: 0, feeSort: 0,
+    drive: 125, km: 195
+  },
+  {
+    start: "2026-10-19", end: "2026-11-21",
+    dateLabel: "bis 15.11.", dateSpan: "Finale 21.11.",
+    event: "Rocklands Cup Saarlouis",
+    url: "https://www.rocklands-climbing.com/events/rocklands-cup-sls/",
+    note: "SEILKLETTERN, KEIN BOULDERN. Alle Wettkampfrouten werden ausschließlich im Vorstieg geklettert, Toprope zählt nicht. Steht hier nur, weil es eine der wenigen Ü40-Wertungen in Reichweite ist. Klassen: männlich, weiblich, männlich Ü40, weiblich Ü40, maßgeblich ist das Alter am Wettkampftag; wer Ü40 ist, darf stattdessen offen starten. Quali läuft noch bis 15.11., wöchentlich drei neue Routen, zwölf insgesamt, unbegrenzt viele Versuche. Die besten sechs jeder Klasse kommen ins Finale am 21.11. ab 19:00, live vor Publikum bei der 10-Jahres-Feier, Anwesenheit Pflicht. Anmeldung über Block Score per QR-Code, Ergebnisse trägt man selbst ein, der Sicherungspartner bestätigt. Achtung: die Ausschreibung nennt Zonen mit 10/20/30/40/50 Punkten, das Regelwerk dagegen 1 bis 4 plus Top 5 und Flash 6 bei maximal 72 Punkten. Welches gilt, vorher klären. Startgebühr steht nirgends.",
+    hall: "Rocklands Saarlouis", city: "Saarlouis", state: "SL",
+    ue40: true, quali: true,
+    levels: "Vorstieg, 12 Routen", lvl8: null,
+    fee: null, feeSort: 9999,
+    drive: 115, km: 190
+  },
+  {
+    start: "2026-11-15", end: "2026-11-15",
+    dateLabel: "15.11.?", dateSpan: "Jahr unbestätigt",
+    event: "ZugZwang",
+    url: "https://www.boulderolymp.de/zug-zwang-26",
+    note: "ACHTUNG DATUM: Die Ausschreibung ist inhaltlich auf 2026 aktualisiert (Jahrgänge, 250 Starter, neues Routenbauteam), die Terminzeile nennt aber weiterhin 15.11.2025. Der 15.11. fällt 2026 auf einen Sonntag, die Vorjahre liefen samstags. Vor der Anmeldung in der Halle nachfragen. Inhalt sonst klar: Startklasse Classic (Ü40) Jahrgang 1985 und älter, 35 Quali-Boulder, vier Stunden, Finale der besten sechs Damen und Herren, 25 € Voranmeldung inklusive Shirt, 30 € am Wettkampftag.",
+    hall: "Boulder Olymp Bexbach", city: "Bexbach", state: "SL",
+    ue40: true, quali: true,
+    levels: "alle Grade, keine Skala", lvl8: null,
+    fee: 25, feeSort: 25,
+    drive: 95, km: 135
+  },
+  {
+    start: "2026-11-02", end: "2026-12-05",
+    dateLabel: "02.11.–05.12.", dateSpan: "Finale 05.12.",
+    event: "Bonner Boulder Contest 2026",
+    url: "https://kletter-event.de/eventuebersicht/bonner-boulder-contest-2026/",
+    note: "Monatswettkampf über vier Wochen, 40 Boulder verteilt auf beide Hallen des Boulders Habitat, Finale in Beuel. Vier Kategorien, getrennt nach FLINTA* und offen, jeweils stark und extrastark. Keine Altersklassen.",
+    hall: "Boulders Habitat", city: "Bonn", state: "NRW",
+    ue40: false, quali: true,
+    levels: "stark / extrastark", lvl8: null,
+    fee: null, feeSort: 9999,
+    drive: 115, km: 175
+  },
+  {
+    start: "2026-10-25", end: "2026-11-22",
+    dateLabel: "25.10.–22.11.", dateSpan: "offener Zeitraum",
+    event: "Aischtal-Fun-Cup 2026",
+    url: "https://kletter-event.de/eventuebersicht/aischtal-fun-cup-2026/",
+    note: "Gemischtes Format: 10 Wertungsboulder plus 22 Lead-Routen, Punkte werden in beiden Disziplinen gesammelt. Gewertet wird ausdrücklich nach Altersklassen, welche genau, steht weder in der Ausschreibung noch im FAQ. Ob eine Ü40-Klasse dabei ist, muss man in Bad Windsheim erfragen. Reines Bouldern ist also nur ein Teil.",
+    hall: "DAV Kletterzentrum Bad Windsheim", city: "Bad Windsheim", state: "BY",
+    ue40: null, quali: false,
+    levels: null, lvl8: null,
+    fee: null, feeSort: 9999,
+    drive: 150, km: 250
+  },
+  {
+    start: "2026-11-02", end: "2026-11-28",
+    dateLabel: "02.11.–27.11.", dateSpan: "Finale 28.11.",
+    event: "4 Week Comp 2026",
+    url: "https://blocsport.net/4-week-comp-2026/",
+    note: "Kostenlos, es fällt nur der normale Halleneintritt an. 44 Boulder, jede Woche elf neue. Kategorien FLINTA und MINTA, je Relaxed und Power, dazu Youth. Relaxed deckt Gelb bis Rot ab, Power Rot bis Weiß. Keine Altersklassen. Die Ausschreibung nennt für den Quali-Schluss zweimal unterschiedliche Uhrzeiten, 23:59 und 12:00.",
+    hall: "7aplus Bouldergym", city: "Potsdam", state: "BB",
+    ue40: false, quali: true,
+    levels: "Relaxed Gelb–Rot / Power Rot–Weiß", lvl8: null,
+    fee: 0, feeSort: 0,
+    drive: 330, km: 560
+  },
+  {
+    start: "2026-11-21", end: "2026-11-21",
+    dateLabel: "21.11.", dateSpan: "10:00–17:00, Finale 18:30",
+    event: "Schmiede Cup 26",
+    url: "https://blocsport.net/schmiede-cup-26-tageswettkampf/",
+    note: "40 Quali-Boulder, Kategorien Power und Relaxed, jeweils getrennt nach Frauen+Tin und Männer+Tin. Die besten sechs jeder Power-Kategorie ins Finale, Relaxed wird nach Quali-Platzierung geehrt. 200 Plätze, beim Abruf 158 frei. Livemusik und Verlosung. Keine Altersklassen. Die Seite schreibt 21.11.2025, der 21.11. ist aber 2026 ein Samstag.",
+    hall: "BlocSchmiede", city: "Magdeburg", state: "ST",
+    ue40: false, quali: true,
+    levels: "Relaxed / Power", lvl8: null,
+    fee: 17, feeSort: 17,
+    drive: 260, km: 450
+  },
+  {
+    start: "2026-10-20", end: "2026-12-19",
+    dateLabel: "20.10.–19.12.", dateSpan: "Finale 19.12.",
+    event: "Sport Schindele Boulder Cup",
+    url: "https://kletter-event.de/eventuebersicht/sport-schindele-boulder-cup/",
+    note: "Mehrwöchiger Cup, über den Zeitraum kommen laufend neue Boulder dazu, die letzten am 19.12. Quali endet an dem Tag um 16 Uhr, Finale der Top 8 ab 17 Uhr.",
+    hall: "Sport Schindele Alpin Base", city: "Memmingen", state: "BY",
+    ue40: null, quali: true,
+    levels: null, lvl8: null,
+    fee: null, feeSort: 9999,
+    drive: 200, km: 330
+  },
+  {
+    start: "2026-11-28", end: "2026-11-28",
+    dateLabel: "28.11.", dateSpan: "ab 10:00, Finale 18:30",
+    event: "Rainbow Rumble 2026",
+    url: "https://kletter-event.de/eventuebersicht/rainbow-rumble-2026/",
+    note: "Boulderjam mit eigener Wertung nach Altersklassen: Jugend u16, Erwachsene und Legends ü40. Qualifikation mit 40 Bouldern von 11:00 bis 16:00, Finale ab 18:30 mit je vier Bouldern für die besten acht Frauen und Männer. Registrierung 10:00 bis 11:00. Preisstaffel: 25 € inklusive Comp-Shirt nur bis 08.11., danach 25 € ohne Shirt bis 27.11., 30 € am Wettkampftag. Dazu Tombola und Teilnehmer-Shirt. Angaben aus dem offiziellen Wettkampfplakat der Halle, die Portalseite nennt davon nichts.",
+    hall: "Rainbow Rocket Boulders", city: "Kempten", state: "BY",
+    ue40: true, quali: true,
+    levels: null, lvl8: null,
+    fee: 25, feeSort: 25,
+    drive: 225, km: 370
+  },
+  {
+    start: "2026-11-07", end: "2026-11-07",
+    dateLabel: "07.11.", dateSpan: "10:00–16:00",
+    event: "Element Knockout Odyssey",
+    url: "https://kletter-event.de/eventuebersicht/element-knockout-odyssey-survival-of-the-steepest/",
+    note: "Qualifikation in der Halle am Sector Creative Canvas, danach Finale am Systemboard: drei Boulder, die immer steiler gestellt werden, von 30 bis 70 Grad. Ungewöhnliches Format, für Steilwandliebhaber.",
+    hall: "Element Boulders München", city: "München", state: "BY",
+    ue40: null, quali: true,
+    levels: null, lvl8: null,
+    fee: null, feeSort: 9999,
+    drive: 230, km: 390
+  },
+  {
+    start: "2026-01-07", end: "2026-12-31",
+    dateLabel: "bis 31.12.", dateSpan: "Jahreswertung",
+    event: "Prismasters Jahreswettkampf 2026",
+    url: "https://blocsport.net/prismasters-jahreswettkampf-2026/",
+    note: "Läuft das ganze Jahr, Einstieg jederzeit möglich. Alle Boulder zählen, dynamische Wertung, Kategorien Männer und Frauen. Beim Abruf 58 Teilnehmende. Dieselbe Halle ist ab 31.10. auch Bundesliga-Station.",
+    hall: "Prisma Wuppertal", city: "Wuppertal", state: "NRW",
+    ue40: false, quali: false,
+    levels: null, lvl8: null,
+    fee: null, feeSort: 9999,
+    drive: 140, km: 225
+  },
+  {
+    start: "2026-09-26", end: "2026-11-08",
+    dateLabel: "26.09.–08.11.", dateSpan: "offener Zeitraum",
+    event: "Boulder Bundesliga — Spieltag Köln",
+    url: "https://boulder-bundesliga.de/boulder-bundesliga-stationen-26-27/",
+    note: "Kostenlos, offen für alle, kein fester Wettkampftag. Überschneidet sich mit Gravitation 12 in derselben Halle am 14.11.",
+    hall: "Einstein Köln", city: "Köln", state: "NRW",
+    ue40: null, quali: false,
+    levels: null, lvl8: null,
+    fee: 0, feeSort: 0,
+    drive: 125, km: 195
+  },
+  {
+    start: "2026-10-24", end: "2026-12-06",
+    dateLabel: "24.10.–06.12.", dateSpan: "offener Zeitraum",
+    event: "Boulder Bundesliga — Spieltag Essen",
+    url: "https://boulder-bundesliga.de/boulder-bundesliga-stationen-26-27/",
+    note: "Kostenlos, offen für alle, kein fester Wettkampftag.",
+    hall: "Element Essen", city: "Essen", state: "NRW",
+    ue40: null, quali: false,
+    levels: null, lvl8: null,
+    fee: 0, feeSort: 0,
+    drive: 155, km: 250
+  },
+  {
+    start: "2026-10-31", end: "2026-12-13",
+    dateLabel: "31.10.–13.12.", dateSpan: "offener Zeitraum",
+    event: "Boulder Bundesliga — Spieltag Wuppertal",
+    url: "https://boulder-bundesliga.de/boulder-bundesliga-stationen-26-27/",
+    note: "Kostenlos, offen für alle, kein fester Wettkampftag.",
+    hall: "Prisma Wuppertal", city: "Wuppertal", state: "NRW",
+    ue40: null, quali: false,
+    levels: null, lvl8: null,
+    fee: 0, feeSort: 0,
+    drive: 140, km: 225
+  },
+  {
+    start: "2026-11-07", end: "2026-11-07",
+    dateLabel: "07.11.", dateSpan: "Sa",
+    event: "19. Bouldernacht",
+    url: "https://www.kletterfabrik.koeln/bouldernnacht.html",
+    note: "Einlass 15:00, Quali 16:00–19:00, Finale gegen 20:30. Gebühr für 2026 noch nicht veröffentlicht; in früheren Jahren lag sie bei 25 €.",
+    hall: "Kletterfabrik Köln", city: "Köln", state: "NRW",
+    ue40: null, quali: true,
+    levels: null, lvl8: null,
+    fee: null, feeSort: 9999,
+    drive: 125, km: 195
+  },
+  {
+    start: "2026-11-13", end: "2026-11-13",
+    dateLabel: "13.11.", dateSpan: "17:30–18:30",
+    event: "Zero Gravity Challenge",
+    url: "https://kletter-event.de/eventuebersicht/zero-gravity-challenge/",
+    note: "Offenes Mitmach-Format am Boulderblock der Messe Vertical Pro, ohne Anmeldung. Hände bleiben am Boden, gewertet wird die erreichte Höhe. Der Messezutritt selbst ist nicht geklärt.",
+    hall: "Vertical Pro, Messe Friedrichshafen", city: "Friedrichshafen", state: "BW",
+    ue40: false, quali: false,
+    levels: "kein Grad, Höhenwertung", lvl8: false,
+    fee: 0, feeSort: 0,
+    drive: 230, km: 370
+  },
+  {
+    start: "2026-11-14", end: "2026-11-14",
+    dateLabel: "14.11.", dateSpan: "10:00–19:00",
+    event: "Gravitation 12",
+    url: "https://kletter-event.de/eventuebersicht/gravitation-12/",
+    note: "Eigene Über-40-Wertung für Frauen und Männer, daneben eine Bis-40-Wertung. Die Altersklasse wählst du direkt bei der Anmeldung. 40 Quali-Boulder in allen Schwierigkeitsgraden, Finale der besten fünf Damen und fünf Herren. 30 € inklusive Starter-Kit und Wettkampfshirt. Anmeldung über den Shop der Einstein Boulderhalle, Eintragung der Tops über easy-comp.net bis 15:30. Achtung: das Datumsfeld des Portals nennt 2028, der Ausschreibungstext 14.11.2026.",
+    hall: "Einstein Boulderhalle Köln", city: "Köln", state: "NRW",
+    ue40: true, quali: true,
+    levels: "alle Grade, keine Skala", lvl8: null,
+    fee: 30, feeSort: 30,
+    drive: 125, km: 195
+  },
+  {
+    start: "2026-11-28", end: "2026-11-28",
+    dateLabel: "28.11.", dateSpan: "10:00–21:00",
+    event: "1. Freiraum Boulder Fun Cup",
+    url: "https://kletter-event.de/eventuebersicht/erster-freiraum-boulder-fun-cup-2026/",
+    note: "Ausdrücklich für ambitionierte wie für Hobbybouldernde. Ab 14 Jahren, limitierte Ticketzahl, vorab reservieren. Stand 25.10.: Wertungsklassen und Startgebühr sind nirgends veröffentlicht, auch nicht auf freiraum-basecamp.de.",
+    hall: "Freiraum Basecamp", city: "Andernach", state: "RLP",
+    ue40: null, quali: null,
+    levels: null, lvl8: null,
+    fee: null, feeSort: 9999,
+    drive: 110, km: 165
+  },
+  {
+    start: "2026-11-28", end: "2027-01-03",
+    dateLabel: "28.11.–03.01.", dateSpan: "offener Zeitraum",
+    event: "Boulder Bundesliga — Spieltag Braunschweig",
+    url: "https://boulder-bundesliga.de/boulder-bundesliga-stationen-26-27/",
+    note: "Kostenlos, offen für alle, kein fester Wettkampftag.",
+    hall: "Greifhaus Braunschweig", city: "Braunschweig", state: "NI",
+    ue40: null, quali: false,
+    levels: null, lvl8: null,
+    fee: 0, feeSort: 0,
+    drive: 205, km: 350
+  },
+  {
+    start: "2026-12-12", end: "2026-12-12",
+    dateLabel: "12.12.", dateSpan: "9:00–22:00",
+    event: "Adventcup 2026",
+    url: "https://kletter-event.de/eventuebersicht/adventcup-2026/",
+    note: "Ein Tag, 35 Quali-Boulder, Finale im IFSC-Format, große Tombola. Ticket über die Vertical-Life Smart Scorecard.",
+    hall: "Die Kletterei", city: "Kaufering", state: "BY",
+    ue40: null, quali: true,
+    levels: "alle Grade, keine Skala", lvl8: null,
+    fee: null, feeSort: 9999,
+    drive: 230, km: 390
+  },
+  {
+    start: "2026-12-19", end: "2027-01-31",
+    dateLabel: "19.12.–31.01.", dateSpan: "offener Zeitraum",
+    event: "Boulder Bundesliga — Spieltag Osnabrück",
+    url: "https://boulder-bundesliga.de/boulder-bundesliga-stationen-26-27/",
+    note: "Kostenlos, offen für alle, kein fester Wettkampftag.",
+    hall: "Osnabloc Osnabrück", city: "Osnabrück", state: "NI",
+    ue40: null, quali: false,
+    levels: null, lvl8: null,
+    fee: 0, feeSort: 0,
+    drive: 200, km: 340
+  },
+  {
+    start: "2027-01-16", end: "2027-02-28",
+    dateLabel: "16.01.–28.02.", dateSpan: "offener Zeitraum",
+    event: "Boulder Bundesliga — Spieltag Jena",
+    url: "https://boulder-bundesliga.de/boulder-bundesliga-stationen-26-27/",
+    note: "Kostenlos, offen für alle, kein fester Wettkampftag.",
+    hall: "Rocks Jena", city: "Jena", state: "TH",
+    ue40: null, quali: false,
+    levels: null, lvl8: null,
+    fee: 0, feeSort: 0,
+    drive: 195, km: 310
+  },
+  {
+    start: "2027-02-06", end: "2027-03-21",
+    dateLabel: "06.02.–21.03.", dateSpan: "offener Zeitraum",
+    event: "Boulder Bundesliga — Spieltag Malmsheim",
+    url: "https://boulder-bundesliga.de/boulder-bundesliga-stationen-26-27/",
+    note: "Kostenlos, offen für alle, kein fester Wettkampftag. Dieselbe Halle fährt im Sommer die TOP Circuit Series als Community-Wettkampf.",
+    hall: "TOP Boulder Malmsheim", city: "Renningen", state: "BW",
+    ue40: null, quali: false,
+    levels: null, lvl8: null,
+    fee: 0, feeSort: 0,
+    drive: 105, km: 160
+  },
+  {
+    start: "2027-02-27", end: "2027-04-04",
+    dateLabel: "27.02.–04.04.", dateSpan: "offener Zeitraum",
+    event: "Boulder Bundesliga — Spieltag München",
+    url: "https://boulder-bundesliga.de/boulder-bundesliga-stationen-26-27/",
+    note: "Kostenlos, offen für alle, kein fester Wettkampftag.",
+    hall: "Einstein München", city: "München", state: "BY",
+    ue40: null, quali: false,
+    levels: null, lvl8: null,
+    fee: 0, feeSort: 0,
+    drive: 230, km: 390
+  },
+  {
+    start: "2027-03-20", end: "2027-05-02",
+    dateLabel: "20.03.–02.05.", dateSpan: "offener Zeitraum",
+    event: "Boulder Bundesliga — Spieltag Forchheim",
+    url: "https://boulder-bundesliga.de/boulder-bundesliga-stationen-26-27/",
+    note: "Kostenlos, offen für alle, kein fester Wettkampftag.",
+    hall: "FJ Academy Forchheim", city: "Forchheim", state: "BY",
+    ue40: null, quali: false,
+    levels: null, lvl8: null,
+    fee: 0, feeSort: 0,
+    drive: 145, km: 235
+  },
+  {
+    start: "2027-04-03", end: "2027-05-17",
+    dateLabel: "03.04.–17.05.", dateSpan: "offener Zeitraum",
+    event: "Boulder Bundesliga — Spieltag Nürnberg",
+    url: "https://boulder-bundesliga.de/boulder-bundesliga-stationen-26-27/",
+    note: "Kostenlos, offen für alle, kein fester Wettkampftag. Letzte Station der Saison 26/27. Achtung: die Stationsliste der Liga nennt als Ende den 17.05., kletter-event.de den 15.05.",
+    hall: "Boulderhalle E4", city: "Nürnberg", state: "BY",
+    ue40: null, quali: false,
+    levels: null, lvl8: null,
+    fee: 0, feeSort: 0,
+    drive: 145, km: 235
+  }
+];
+/* === ENDE DATENBLOCK ===================================================== */
+
+const rowsEl = document.getElementById("rows");
+const countEl = document.getElementById("count");
+const qEl = document.getElementById("q");
+const filters = new Set();
+let sortKey = "start";
+let sortDir = 1;
+
+function hhmm(min) {
+  if (min == null) return "—";
+  const h = Math.floor(min / 60), m = min % 60;
+  return h ? h + ":" + String(m).padStart(2, "0") + " h" : m + " Min";
+}
+
+function reachClass(min) {
+  if (min == null) return "reach-far";
+  if (min <= 60) return "reach-near";
+  if (min <= 150) return "reach-mid";
+  return "reach-far";
+}
+
+function triBadge(v, yes, no) {
+  if (v === true) return '<span class="badge b-yes">' + yes + "</span>";
+  if (v === false) return '<span class="badge b-no">' + no + "</span>";
+  return '<span class="badge b-open">offen</span>';
+}
+
+function feeCell(e) {
+  if (e.fee === 0) return '<span class="badge b-free">kostenlos</span>';
+  if (e.fee == null) return '<span class="fee open">nicht veröffentlicht</span>';
+  return '<span class="fee">' + e.fee + ",00 €</span>";
+}
+
+function levelCell(e) {
+  if (e.levels == null) return '<span class="lvl open">nicht veröffentlicht</span>';
+  const tag = e.lvl8 === true ? '<span class="badge b-top">bis Lvl 8</span>' : "";
+  return tag + '<span class="lvl">' + e.levels + "</span>";
+}
+
+function matches(e) {
+  const q = qEl.value.trim().toLowerCase();
+  if (q) {
+    const hay = [e.event, e.hall, e.city, e.state, e.note].join(" ").toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  if (filters.has("ue40") && e.ue40 !== true) return false;
+  if (filters.has("noquali") && e.quali !== false) return false;
+  if (filters.has("lvl8") && e.lvl8 !== true) return false;
+  if (filters.has("near") && !(e.drive != null && e.drive <= 120)) return false;
+  if (filters.has("free") && e.fee !== 0) return false;
+  return true;
+}
+
+function sortVal(e) {
+  const v = e[sortKey];
+  if (sortKey === "ue40" || sortKey === "quali" || sortKey === "lvl8")
+    return v === true ? 0 : v === false ? 1 : 2;
+  if (v == null) return sortDir === 1 ? "￿" : "";
+  return v;
+}
+
+function render() {
+  const list = EVENTS.filter(matches).sort((a, b) => {
+    const x = sortVal(a), y = sortVal(b);
+    if (x < y) return -1 * sortDir;
+    if (x > y) return 1 * sortDir;
+    return a.start < b.start ? -1 : 1;
+  });
+
+  rowsEl.innerHTML = list.length ? list.map(e => `
+    <tr>
+      <td class="reach ${reachClass(e.drive)}">
+        <span class="date">${e.dateLabel}<span class="span">${e.dateSpan}</span></span>
+      </td>
+      <td>
+        <span class="ev"><a href="${e.url}" target="_blank" rel="noopener">${e.event}</a></span>
+        <span class="note">${e.note}</span>
+      </td>
+      <td><span class="hall">${e.hall}</span></td>
+      <td><span class="hall">${e.city}<span class="city">${e.state}</span></span></td>
+      <td>${triBadge(e.ue40, "Ü40", "keine")}</td>
+      <td>${triBadge(e.quali, "Quali", "offen für alle")}</td>
+      <td>${levelCell(e)}</td>
+      <td>${feeCell(e)}</td>
+      <td><span class="drive${e.drive == null ? " open" : ""}">${hhmm(e.drive)}${e.km ? '<span class="km">' + e.km + " km</span>" : ""}</span></td>
+    </tr>`).join("")
+    : '<tr><td colspan="9" class="empty">Kein Cup passt zu dieser Auswahl. Filter zurücksetzen?</td></tr>';
+
+  countEl.textContent = list.length + " von " + EVENTS.length + " Wettkämpfen angezeigt";
+}
+
+function renderReadouts() {
+  const near = EVENTS.filter(e => e.drive != null && e.drive <= 120).length;
+  const free = EVENTS.filter(e => e.fee === 0).length;
+  const u40 = EVENTS.filter(e => e.ue40 === true).length;
+  const fixed = EVENTS.filter(e => e.start === e.end && e.dateSpan.indexOf("läuft") < 0)
+                      .map(e => e.start).sort();
+  const next = fixed.length ? fixed[0].slice(8, 10) + "." + fixed[0].slice(5, 7) + "." : "—";
+  document.getElementById("readouts").innerHTML = `
+    <div class="readout"><span class="k">Ausgeschrieben</span><span class="v">${EVENTS.length}</span></div>
+    <div class="readout"><span class="k">Innerhalb 2 h</span><span class="v">${near}</span></div>
+    <div class="readout"><span class="k">Startgeld frei</span><span class="v">${free} <small>von ${EVENTS.length}</small></span></div>
+    <div class="readout"><span class="k">Ü40 bestätigt</span><span class="v">${u40} <small>von ${EVENTS.length}</small></span></div>
+    <div class="readout"><span class="k">Nächster fester Termin</span><span class="v">${next}</span></div>`;
+}
+
+document.querySelectorAll("thead th").forEach(th => {
+  th.querySelector("button").addEventListener("click", () => {
+    const key = th.dataset.key;
+    if (sortKey === key) sortDir *= -1; else { sortKey = key; sortDir = 1; }
+    document.querySelectorAll("thead th").forEach(o => {
+      o.removeAttribute("aria-sort");
+      o.querySelector(".arrow").textContent = "◆";
+    });
+    th.setAttribute("aria-sort", sortDir === 1 ? "ascending" : "descending");
+    th.querySelector(".arrow").textContent = sortDir === 1 ? "▲" : "▼";
+    render();
+  });
+});
+
+document.querySelectorAll(".chip").forEach(c => {
+  c.addEventListener("click", () => {
+    const f = c.dataset.filter;
+    if (filters.has(f)) { filters.delete(f); c.setAttribute("aria-pressed", "false"); }
+    else { filters.add(f); c.setAttribute("aria-pressed", "true"); }
+    render();
+  });
+});
+
+qEl.addEventListener("input", render);
+
+renderReadouts();
+render();
+</script>

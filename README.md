@@ -1,0 +1,55 @@
+# Funcup-Radar
+
+Übersicht offener Boulder-Wettkämpfe in Deutschland, bei denen Hobby- und Breitensportstarts vorgesehen sind. Sortier- und filterbar nach Ü40-Wertung, Startgebühr, Quali-Format, Halle, Ort, Datum, Schwierigkeitsbandbreite und geschätzter Fahrzeit ab Darmstadt-Eberstadt.
+
+Eine einzelne HTML-Datei, keine Abhängigkeiten, kein Build. `index.html` im Browser öffnen genügt.
+
+## Warum es das gibt
+
+Es gibt keinen zentralen Kalender für Funcups in Deutschland. Die Daten entstehen aus drei Wettkampfplattformen plus einem gezielten Scan einzelner Hallenseiten.
+
+Das Kernproblem: **Gerade die Cups mit Ü40-Wertung stehen weder auf der Startseite der Halle noch in den Eventportalen.** Sie laufen über eigene Wettkampf-Subdomains, separate Event-Unterseiten, Vereinsseiten oder Buchungssysteme. Wer nur ein Eventportal liest, sieht genau die Wettkämpfe nicht, die Altersklassen führen.
+
+## Aufbau
+
+Der Datenblock steht in `index.html` zwischen den Kommentaren `=== DATENBLOCK` und `=== ENDE DATENBLOCK` als JavaScript-Array `EVENTS`. Alles darüber ist Layout, alles darunter Render- und Sortierlogik. Die Kennzahlen oben auf der Seite berechnen sich selbst aus den Daten.
+
+### Felder je Event
+
+| Feld | Bedeutung |
+|---|---|
+| `start`, `end` | ISO-Datum, steuert Sortierung und das Aussortieren vergangener Termine |
+| `dateLabel`, `dateSpan` | Anzeigetext, z. B. `28.11.` und `10:00–21:00` |
+| `event`, `url`, `note` | Name, Quelle, zwei bis drei Sätze aus der Ausschreibung |
+| `hall`, `city`, `state` | Halle, Ort, Bundesland-Kürzel |
+| `ue40` | `true` / `false` / `null` — nur `true`, wenn eine Altersklassenwertung tatsächlich ausgeschrieben ist |
+| `quali` | `true` bei Qualifikation mit Finale, `false` bei offenem Start, `null` wenn unklar |
+| `levels`, `lvl8` | ausgeschriebene Schwierigkeitsbandbreite, `lvl8` nur `true`, wenn die Skala nachweislich bis Level 8 reicht |
+| `fee`, `feeSort` | Euro, `0` für kostenlos, `null` wenn nicht veröffentlicht |
+| `drive`, `km` | geschätzte Fahrzeit in Minuten und Straßenkilometer ab Darmstadt-Eberstadt |
+
+## Regeln für die Datenpflege
+
+Diese Regeln sind aus konkreten Fehlern entstanden und sollten nicht aufgeweicht werden.
+
+- **Nichts erfinden.** Fehlende Angaben bleiben `null`. Die Seite zeigt dann „offen" beziehungsweise „nicht veröffentlicht". Keine geschätzten Gebühren.
+- **Ausschreibungsseiten vollständig lesen, bis zum Ende.** Startklassen und Gebühren stehen fast immer im unteren Drittel. Gravitation 12 und der Nürnberger Bouldercup standen beide wochenlang falsch auf „Ü40 offen", weil nur der obere Abschnitt gelesen wurde.
+- **Einträge mit offenen Feldern erneut abrufen.** Ausschreibungen wachsen nach: Klassen und Preise erscheinen oft erst, wenn die Voranmeldung startet.
+- **Preise aus Vorjahren** gehören nicht ins `fee`-Feld, sondern als datierter Hinweis in `note`.
+- **Bei Preisstaffeln** gehört die aktuell gültige Stufe in `fee`, die ganze Staffel mit Stichtagen in `note`.
+- **Widersprüche nicht stillschweigend auflösen,** sondern in `note` benennen. Mehrere Portale führen falsche Jahreszahlen.
+- **Levelskalen sind hallenspezifisch** und nicht vergleichbar. Level 8 in der einen Halle ist nicht Level 8 in der anderen. Niemals umrechnen.
+- **Bei als geschlossen angekündigten Wettkämpfen prüfen,** ob daneben ein offenes Format läuft. Das Stuntmoves Finale war genau so ein Fall und wurde zunächst fälschlich aussortiert.
+- **Disziplin zuerst bestimmen.** Einige Veranstalter schreiben nicht dazu, ob Bouldern oder Seilklettern gemeint ist.
+
+## Quellen
+
+Plattformen: [blocsport.net](https://blocsport.net/contests/), [kletter-event.de](https://kletter-event.de/eventuebersicht/) (am besten über die Event-Sitemap, die Übersichtsseite paginiert nicht zuverlässig), [bouldersport.de](https://bouldersport.de/wettkaempfe/alle-wettkaempfe/), [boulder-bundesliga.de](https://boulder-bundesliga.de/)
+
+Hallen mit Altersklassenwertung: Boulder Olymp Bexbach, Einstein Köln, ROCK INN Würzburg, Rocklands Saarlouis, Rainbow Rocket Kempten, Boulderhaus Darmstadt, DAV Aschaffenburg
+
+## Stand und Einschränkungen
+
+- **Fahrzeiten sind Schätzungen** aus Straßendistanz, ohne Verkehr. Für belastbare Werte braucht es einen Routing-Dienst.
+- **Die Liste ist nie vollständig.** Was nur auf Instagram angekündigt wird, fehlt systematisch.
+- **Die Aktualisierung läuft nicht automatisch.** Ein geplanter Wochenscan existiert, hat die Seite aber bislang kein einziges Mal erfolgreich aktualisiert. Jede bisherige Aktualisierung erfolgte von Hand. Der Datenstand steht in der Kopfzeile der Seite.
