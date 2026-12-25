@@ -138,7 +138,8 @@ details .pending .name{order:0}details .pending .when{order:1;font-size:15px;fon
 .sources a{color:var(--link)}
 .sources .src{display:inline-flex;align-items:center;gap:8px;min-height:44px}
 .logo{flex:none;width:22px;height:22px;border-radius:6px;object-fit:contain;background:#fff}
-i.logo{display:grid;place-items:center;font:700 10px/1 Figtree,Arial,sans-serif;font-style:normal;color:#fff;background:hsl(var(--h,0) 42% 46%)}
+i.logo{display:inline-grid;place-items:center;font:700 10px/1 Figtree,Arial,sans-serif;font-style:normal;color:#fff;background:hsl(var(--h,0) 42% 46%)}
+.where .logo{vertical-align:-6px;margin-right:7px}
 footer{background:#1a1610;color:#fff;padding-block:22px;font-size:15px}footer .in{display:flex;flex-wrap:wrap;gap:6px 24px}
 </style>
 <section class="watch"><div class="in"><h2>Erwartet, aber noch nicht ausgeschrieben</h2>
@@ -755,6 +756,23 @@ const today=d0.getFullYear()+"-"+pad(d0.getMonth()+1)+"-"+pad(d0.getDate());
 const day=s=>{const[y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)/864e5};
 const now=day(today),MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 const hm=m=>m==null?"offen":m<60?m+" Min":Math.floor(m/60)+":"+pad(m%60)+" h";
+const mono=n=>String(n??"").replace(/[^\p{L}\p{N} ]/gu," ").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
+const hue=n=>{let x=7;for(const c of String(n??""))x=(x*31+c.charCodeAt(0))%360;return x};
+const findLogo=(()=>{
+  const strip=s=>String(s??"").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss")
+    .replace(/\b(boulderhalle|kletterhalle|boulderzentrum|kletterzentrum|dav|ev|gmbh|halle|bouldern|boulders|boulder|climbing|academy)\b/g," ")
+    .replace(/[^a-z0-9]+/g," ").trim();
+  if(typeof HALLEN==="undefined")return()=>null;
+  const L=HALLEN.filter(h=>h.logo).map(h=>{const n=strip(h.name);return{logo:h.logo,n,o:strip(h.ort),t:n.split(" ").filter(Boolean)}});
+  const ex=new Map(L.map(h=>[h.n,h.logo]));
+  return(name,city)=>{const n=strip(name);if(!n)return null;if(ex.has(n))return ex.get(n);
+    const t=new Set(n.split(" ").filter(Boolean)),c=strip(city);let best=null,sc=0;
+    for(const h of L){let x=0;for(const w of h.t)if(t.has(w))x++;if(!x)continue;if(h.o&&c&&h.o===c)x+=1.5;if(x>sc){sc=x;best=h.logo}}
+    return sc>=1.5?best:null};
+})();
+const mark=(name,city)=>{const l=findLogo(name,city);return l
+  ?`<img class="logo" src="logos/${l}" alt="" loading="lazy" width="22" height="22" data-mono="${esc(mono(name))}" data-hue="${hue(name)}">`
+  :`<i class="logo" aria-hidden="true" style="--h:${hue(name)}">${esc(mono(name))}</i>`};
 const days=n=>n===1?"1 Tag":n+" Tage";
 const ALL=EVENTS.map((e,i)=>({...e,i,key:e.event+"|"+e.start,st:e.end<today?"past":e.start<=today?"run":"next"}));
 const UP=ALL.filter(e=>e.st!=="past");
@@ -813,9 +831,15 @@ function card(e){
   const on=S.open.includes(e.key),f=fav.includes(e.key);
   return `<article class="card ${e.st}" id="e${e.i}"><div class="bib"><div><strong>${esc(e.dateLabel)}</strong><small>${status(e)}${e.dateSpan?" · "+esc(e.dateSpan):""}</small></div>
 <button type="button" class="star" data-fav="${e.i}" aria-pressed="${f}" aria-label="Merken: ${nice(e.event)}"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8Z"/></svg></button></div>
-<div class="body"><h3>${nice(e.event)}</h3><p class="where">${esc(e.hall)}, ${esc(e.city)} (${esc(e.state)})</p>
+<div class="body"><h3>${nice(e.event)}</h3><p class="where">${mark(e.hall,e.city)}${esc(e.hall)}, ${esc(e.city)} (${esc(e.state)})</p>
 <dl>${fact("Fahrzeit",hm(e.drive)+(e.km?" · "+e.km+" km":""),e.drive==null)}${fact("Startgebühr",e.fee===0?"kostenlos":e.fee==null?"nicht veröffentlicht":esc(e.fee)+" €",e.fee==null)}${fact("Ü40-Wertung",e.ue40===true?"ja":e.ue40===false?"keine":"offen",e.ue40!==true)}${fact("Quali",e.quali===true?"ja":e.quali===false?"nein, offen für alle":"offen",e.quali==null)}${e.levels?fact("Level",esc(e.levels)):""}</dl>
 <p class="note${on?" on":""}">${nice(e.note)}</p><div class="act"><a href="${esc(e.url)}" target="_blank" rel="noopener">Zur Ausschreibung ↗</a><button type="button" data-more="${e.i}" aria-expanded="${on}">${on?"Weniger":"Mehr lesen"}</button></div></div></article>`}
+document.getElementById("list").addEventListener("error",ev=>{
+  const t=ev.target;
+  if(t.tagName!=="IMG"||!t.classList.contains("logo"))return;
+  const i=document.createElement("i");i.className="logo";i.setAttribute("aria-hidden","true");
+  i.textContent=t.dataset.mono||"?";i.style.setProperty("--h",t.dataset.hue||0);t.replaceWith(i);
+},true);
 function render(){
   const pool=S.past?ALL:UP,L=pool.filter(ok),k=S.sort;
   L.sort((a,b)=>{const p=(a.st==="past")-(b.st==="past");if(p)return p;const x=a[k]??9999,y=b[k]??9999;const c=typeof x==="string"?x.localeCompare(y,"de"):x-y;return c||(a.start<b.start?-1:1)});
