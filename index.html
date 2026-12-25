@@ -19,6 +19,7 @@ button,input,select{font:inherit;color:inherit}
 .badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--wink);color:#fff;white-space:nowrap}
 .b-no,.b-open{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
 .b-top{background:var(--blue)}.b-quali{background:var(--pink)}
+@media(max-width:359px){dl{grid-template-columns:1fr}.where .logo{--lg:28px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
 
@@ -92,7 +93,7 @@ h1{font-size:clamp(31px,6.6vw,60px);font-weight:800;letter-spacing:-.03em}
 .star[aria-pressed=true] svg{fill:#ffc933;stroke:#ffc933}
 .body{padding:14px 16px 8px}
 .body h3{font:700 19px/1.25 Figtree,Arial,sans-serif}
-.where{margin:3px 0 12px;color:var(--mut)}
+.where{margin:5px 0 12px;color:var(--mut)}
 dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:0 0 12px}
 dt{font-size:13px;color:var(--mut)}dd{margin:0;font-weight:600;overflow-wrap:break-word}dd.q{font-weight:400;color:var(--mut)}
 .note{margin:0;font-size:15px}.note:not(.on){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -137,9 +138,10 @@ details .pending .name{order:0}details .pending .when{order:1;font-size:15px;fon
 .sources{display:flex;flex-wrap:wrap;gap:0 18px;padding:8px 0 24px}
 .sources a{color:var(--link)}
 .sources .src{display:inline-flex;align-items:center;gap:8px;min-height:44px}
-.logo{flex:none;width:22px;height:22px;border-radius:6px;object-fit:contain;background:#fff}
-i.logo{display:inline-grid;place-items:center;font:700 10px/1 Figtree,Arial,sans-serif;font-style:normal;color:#fff;background:hsl(var(--h,0) 42% 46%)}
-.where .logo{vertical-align:-6px;margin-right:7px}
+.logo{flex:none;width:var(--lg,26px);height:var(--lg,26px);border-radius:calc(var(--lg,26px)/3.6);object-fit:contain;background:#fff}
+i.logo{display:inline-grid;place-items:center;font:700 calc(var(--lg,26px)*.4)/1 Figtree,Arial,sans-serif;font-style:normal;color:#fff;background:hsl(var(--h,0) 42% 46%)}
+.where{display:flex;align-items:flex-start;gap:9px}
+.where .logo{--lg:32px;margin-top:1px}
 footer{background:#1a1610;color:#fff;padding-block:22px;font-size:15px}footer .in{display:flex;flex-wrap:wrap;gap:6px 24px}
 </style>
 <section class="watch"><div class="in"><h2>Erwartet, aber noch nicht ausgeschrieben</h2>
@@ -800,7 +802,7 @@ const status=e=>e.st==="past"?"vorbei":e.st==="run"?(e.end===today?"letzter Tag 
 
 const SHAPE=["M10 34C6 20 18 8 32 9c14 1 24 11 20 25-3 12-14 17-25 16C17 49 12 43 10 34Z","M6 36c0-16 12-26 25-26s23 12 23 24-11 14-24 14S6 48 6 36Z","M20 8c8-4 18 0 20 9 1 6-3 9 0 15 4 8 2 18-8 20s-18-2-19-11c-1-7 4-10 2-16-2-7-2-13 5-17Z","M7 26c4-9 16-12 28-11s20 6 19 14-9 14-23 14S3 36 7 26Z"];
 const blob=(e,n)=>{const p=SHAPE[n%4],[a,b,c]=e.st==="run"?["#d3195c","#970b3d","#ff7fae"]:["#2447e0","#142b9c","#8ea2ff"];
-return `<svg viewBox="0 0 60 60" aria-hidden="true" style="animation-delay:${n*45}ms"><clipPath id="c${e.i}"><path d="${p}"/></clipPath><path d="${p}" transform="translate(4 6)" fill="#1a1610" opacity=".28"/><path d="${p}" fill="${b}"/><g clip-path="url(#c${e.i})"><path d="${p}" transform="translate(-4 -6)" fill="${a}"/><path d="${p}" transform="translate(3 4)" fill="none" stroke="${c}" stroke-width="2.5" opacity=".55"/></g>${e.ue40===true?'<text x="30" y="35" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">Ü40</text>':'<circle cx="29" cy="29" r="4.2" fill="#1a1610" opacity=".75"/><circle cx="29" cy="29" r="1.7" fill="#fff" opacity=".7"/>'}</svg>`};
+return `<svg viewBox="0 0 60 60" aria-hidden="true" style="animation-delay:${n*45}ms"><clipPath id="c${e.i}"><path d="${p}"/></clipPath><path d="${p}" transform="translate(4 6)" fill="#1a1610" opacity=".28"/><path d="${p}" fill="${b}"/><g clip-path="url(#c${e.i})"><path d="${p}" transform="translate(-4 -6)" fill="${a}"/><path d="${p}" transform="translate(3 4)" fill="none" stroke="${c}" stroke-width="2.5" opacity=".55"/></g><circle cx="29" cy="29" r="4.2" fill="#1a1610" opacity=".75"/><circle cx="29" cy="29" r="1.7" fill="#fff" opacity=".7"/>${e.ue40===true?'<g><rect x="31" y="1" width="28" height="15" rx="7.5" fill="#1a1610"/>'+'<text x="45" y="12.4" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">Ü40</text></g>':""}</svg>`};
 /* Koordinaten für die Karte. Neue Orte hier ergänzen oder lat/lon direkt am Eintrag angeben. */
 const GEO={"Aachen":[50.78,6.08],"Andernach":[50.44,7.4],"Aschaffenburg":[49.97,9.15],"Augsburg":[48.37,10.9],"Bad Windsheim":[49.5,10.42],"Berlin":[52.52,13.4],"Bexbach":[49.35,7.26],"Bielefeld":[52.02,8.53],"Bochum":[51.48,7.22],"Bonn":[50.73,7.1],"Braunschweig":[52.27,10.52],"Bremen":[53.08,8.8],"Chemnitz":[50.83,12.92],"Darmstadt":[49.87,8.65],"Dortmund":[51.51,7.47],"Dresden":[51.05,13.74],"Düsseldorf":[51.23,6.78],"Erfurt":[50.98,11.03],"Erlangen":[49.6,11],"Essen":[51.46,7.01],"Forchheim":[49.72,11.06],"Frankfurt":[50.11,8.68],"Freiburg":[48,7.85],"Friedrichshafen":[47.65,9.48],"Fulda":[50.55,9.68],"Gießen":[50.58,8.68],"Göttingen":[51.53,9.93],"Halle":[51.48,11.97],"Hamburg":[53.55,10],"Hannover":[52.37,9.73],"Heidelberg":[49.4,8.67],"Heilbronn":[49.14,9.22],"Ingolstadt":[48.76,11.42],"Jena":[50.93,11.59],"Kaiserslautern":[49.44,7.77],"Karlsruhe":[49.01,8.4],"Kassel":[51.31,9.49],"Kaufering":[48.09,10.88],"Kempten":[47.73,10.31],"Kiel":[54.32,10.14],"Koblenz":[50.36,7.59],"Köln":[50.94,6.96],"Konstanz":[47.66,9.18],"Leipzig":[51.34,12.37],"Lübeck":[53.87,10.69],"Ludwigshafen":[49.48,8.44],"Magdeburg":[52.12,11.63],"Mainz":[50,8.27],"Mannheim":[49.49,8.47],"Marburg":[50.81,8.77],"Memmingen":[47.98,10.18],"Mönchengladbach":[51.19,6.44],"München":[48.14,11.58],"Münster":[51.96,7.63],"Nürnberg":[49.45,11.08],"Oldenburg":[53.14,8.21],"Osnabrück":[52.28,8.05],"Paderborn":[51.72,8.75],"Pfungstadt":[49.81,8.6],"Potsdam":[52.4,13.06],"Regensburg":[49.01,12.1],"Renningen":[48.77,8.94],"Rosenheim":[47.86,12.12],"Rostock":[54.09,12.13],"Saarbrücken":[49.24,7],"Saarlouis":[49.31,6.75],"Siegen":[50.88,8.02],"Stuttgart":[48.78,9.18],"Trier":[49.75,6.64],"Tübingen":[48.52,9.06],"Überlingen":[47.77,9.17],"Ulm":[48.4,9.99],"Wiesbaden":[50.08,8.24],"Worms":[49.63,8.36],"Wuppertal":[51.26,7.18],"Würzburg":[49.79,9.95]};
 const pos=e=>e.lat!=null&&e.lon!=null?[e.lat,e.lon]:GEO[e.city];
