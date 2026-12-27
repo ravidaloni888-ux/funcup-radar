@@ -71,4 +71,4 @@ Hallen mit Altersklassenwertung: Boulder Olymp Bexbach, Einstein Köln, ROCK INN
 
 - **Fahrzeiten sind Schätzungen** aus Straßendistanz, ohne Verkehr. Für belastbare Werte braucht es einen Routing-Dienst.
 - **Die Liste ist nie vollständig.** Was nur auf Instagram angekündigt wird, fehlt systematisch.
-- **Die Aktualisierung läuft nicht automatisch.** Ein geplanter Wochenscan existiert, hat die Seite aber bislang kein einziges Mal erfolgreich aktualisiert. Jede bisherige Aktualisierung erfolgte von Hand. Der Datenstand steht in der Kopfzeile der Seite.
+- **Die Aktualisierung läuft nicht automatisch.** Ein geplanter Wochenscan existiert, hat die Seite aber noch nie fertig aktualisiert. Stand 27.12.2026: 14 Läufe seit September, alle mit Status „stopped", keiner mit „succeeded". Die Läufe seit November arbeiten bis zu 74 Minuten und brechen dann vor dem Schreibschritt ab. Jede bisherige Aktualisierung erfolgte von Hand. Wann die Daten zuletzt aktualisiert wurden, steht in der Kopf- und Fußzeile der Seite.
