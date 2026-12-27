@@ -59,7 +59,7 @@ h1{font-size:clamp(31px,6.6vw,60px);font-weight:800;letter-spacing:-.03em}
 </header>
 <div class="mat"><div class="in">
   <div class="reach">
-    <form class="ort" id="ortForm"><label for="plz">Deine PLZ</label><input id="plz" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="64297"><button type="submit">Übernehmen</button><span id="ortMsg" role="status"></span></form>
+    <form class="ort" id="ortForm"><label for="plz">Deine PLZ</label><input id="plz" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="5 Ziffern"><button type="submit">Übernehmen</button><span id="ortMsg" role="status"></span></form>
     <label for="reach">Umkreis (Luftlinie)</label><output id="reachOut" for="reach"></output>
     <input type="range" id="reach" min="25" step="25">
     <p class="hint">Jeder Griff ist ein Wettkampf, antippen zeigt die Details. Rosa läuft gerade, Blau kommt noch. PLZ und Umkreis gelten für Karte, Wettkämpfe und Hallenliste und bleiben auf diesem Gerät gespeichert.<span id="lost"></span></p>
@@ -232,7 +232,7 @@ footer{background:#1a1610;color:#fff;padding-block:22px;font-size:15px}footer .i
     <p><strong>Bei zwölf der 20 offenen Termine ist die Klassenfrage schlicht offen.</strong> „Ü40 offen“ heißt nicht „kein Ü40“, sondern dass der Veranstalter die Wertungsklassen noch nicht veröffentlicht hat. Gravitation 12 stand hier wochenlang auf offen, bis ich die Ausschreibung vollständig statt nur im oberen Abschnitt gelesen habe.</p>
     <p><strong>Ausschreibungen wachsen nach.</strong> Beim Nürnberger Bouldercup standen am 11.09. nur Termin und Kurzbeschreibung auf der Seite. Klassen, Preisstaffel und Zeitplan kamen erst mit dem Start der Voranmeldung am 18.09. dazu. Ein Termin, der beim ersten Fund dünn aussieht, wird deshalb jede Woche erneut vollständig gelesen, nicht nur einmal beim Anlegen.</p>
     <p><strong>Die Einzel-Funcups häufen sich erst im Winterhalbjahr.</strong> Die großen mehrwöchigen Serien laufen von Januar bis Juli, dazwischen kommen Einzelveranstaltungen, die kurzfristig ausgeschrieben werden.</p>
-    <p><strong>Fahrzeiten sind Schätzungen</strong> ohne Verkehr und ohne Pausen. Mit einer anderen PLZ als 64297 werden sie grob aus der Luftlinie berechnet. Der Umkreis ist immer Luftlinie. Die Fahrzeiten im Abschnitt „Erwartet, aber noch nicht ausgeschrieben“ gelten ab Darmstadt-Eberstadt. Für belastbare Werte braucht es einen Routing-Dienst.</p>
+    <p><strong>Fahrzeiten sind Schätzungen</strong> ohne Verkehr und ohne Pausen. Die eingetragenen Werte sind ab Darmstadt recherchiert. Sobald du oben eine PLZ setzt, werden sie für dich neu berechnet, dann allerdings grob aus der Luftlinie. Der Umkreis ist immer Luftlinie. Für belastbare Werte braucht es einen Routing-Dienst.</p>
     <p><strong>Leere Felder sind ehrlich leer.</strong> Wo Startgebühr oder Ü40-Wertung offen steht, hat der Veranstalter dazu nichts veröffentlicht. Dort steht bewusst keine Schätzung.</p>
     <div class="sources">
       <span >Quellen:</span>
@@ -778,7 +778,7 @@ const hallLogoTag=(name,city)=>{const l=findLogo(name,city);return l
 const days=n=>n===1?"1 Tag":n+" Tage";
 const ALL=EVENTS.map((e,i)=>({...e,i,key:e.event+"|"+e.start,st:e.end<today?"past":e.start<=today?"run":"next"}));
 const UP=ALL.filter(e=>e.st!=="past");
-const YMAX=700,HOME={plz:"64297",lat:49.824,lon:8.652};
+const YMAX=700,HOME={plz:"",lat:49.824,lon:8.652};
 /* Standort und Umkreis: nur in diesem Browser gespeichert */
 let loc=HOME,savedReach=YMAX;
 try{const o=JSON.parse(localStorage.getItem("funcup-ort"));if(o&&/^\d{5}$/.test(o.plz)&&isFinite(o.lat)&&isFinite(o.lon))loc=o;const u=+localStorage.getItem("funcup-umkreis");if(u>=25&&u<=YMAX)savedReach=u}catch{}
@@ -786,8 +786,9 @@ const air=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin(r*(c-a)/2)**2+Math.cos(r*a)
 function relocate(){
   for(const e of ALL){const p=pos(e),o=EVENTS[e.i];e.air=p?air(loc.lat,loc.lon,p[0],p[1]):null;
     /* ab Eberstadt gelten die gepflegten Werte, sonst Schätzung aus der Luftlinie */
-    if(loc.plz===HOME.plz){e.drive=o.drive;e.km=o.km}else if(e.air==null){e.drive=e.km=null}else{e.km=Math.round(e.air*1.3/5)*5;e.drive=Math.round((10+e.air*1.3*.57)/5)*5}}
-  $("fahrt").textContent="Fahrzeiten ab PLZ "+loc.plz+", Pkw, ohne Verkehr, geschätzt";
+    if(!loc.plz){e.drive=o.drive;e.km=o.km}else if(e.air==null){e.drive=e.km=null}else{e.km=Math.round(e.air*1.3/5)*5;e.drive=Math.round((10+e.air*1.3*.57)/5)*5}}
+  $("fahrt").textContent=loc.plz?"Fahrzeiten ab PLZ "+loc.plz+", Pkw, ohne Verkehr, geschätzt"
+    :"Fahrzeiten ab Darmstadt, Pkw, ohne Verkehr, geschätzt. Für deine eigenen oben die PLZ eintragen.";
 }
 const tell=()=>document.dispatchEvent(new CustomEvent("umkreis",{detail:{lat:loc.lat,lon:loc.lon,plz:loc.plz,km:S.reach>=YMAX?null:S.reach}}));
 let plzData;
@@ -821,7 +822,7 @@ function wall(){
     if(ox>0&&oy>0){if(ox<oy)a.x+=(dx>=0?1:-1)*ox/2;else a.y+=(dy>=0?1:-1)*oy/2}
     a.x=Math.min(w-34,Math.max(34,a.x));a.y=Math.min(h-40,Math.max(24,a.y))}
   const far=P.filter(p=>Math.hypot(p.x-p.ox,p.y-p.oy)>14);
-  $("pins").innerHTML=`<svg id="lines" aria-hidden="true">${far.map(p=>`<path d="M${p.ox} ${p.oy}L${p.x} ${p.y}" stroke="#1a1610" stroke-width="2" stroke-dasharray="3 3"/><circle cx="${p.ox}" cy="${p.oy}" r="4" fill="#1a1610"/>`).join("")}</svg><div class="home" style="left:${hx}px;top:${hy}px"></div>`+P.map((p,n)=>`<button type="button" class="hold" data-i="${p.e.i}" style="left:${p.x}px;top:${p.y}px" aria-label="${nice(p.e.event)}, ${esc(p.e.city)}, ${status(p.e)}">${blob(p.e,n)}${big?`<span>${esc(p.e.city)}<small>${when(p.e)}</small></span>`:""}</button>`).join("");
+  $("pins").innerHTML=`<svg id="lines" aria-hidden="true">${far.map(p=>`<path d="M${p.ox} ${p.oy}L${p.x} ${p.y}" stroke="#1a1610" stroke-width="2" stroke-dasharray="3 3"/><circle cx="${p.ox}" cy="${p.oy}" r="4" fill="#1a1610"/>`).join("")}</svg>${loc.plz?`<div class="home" style="left:${hx}px;top:${hy}px"></div>`:""}`+P.map((p,n)=>`<button type="button" class="hold" data-i="${p.e.i}" style="left:${p.x}px;top:${p.y}px" aria-label="${nice(p.e.event)}, ${esc(p.e.city)}, ${status(p.e)}">${blob(p.e,n)}${big?`<span>${esc(p.e.city)}<small>${when(p.e)}</small></span>`:""}</button>`).join("");
   const lost=near.filter(e=>!pos(e));$("lost").textContent=lost.length?" Nicht auf der Karte: "+[...new Set(lost.map(e=>e.city))].join(", ")+".":"";
   mark();
 }
@@ -878,7 +879,7 @@ $("ortForm").addEventListener("submit",async ev=>{ev.preventDefault();
   if(!/^\d{5}$/.test(v)){m.textContent="Bitte eine PLZ mit 5 Ziffern eingeben.";return}
   m.textContent="Suche PLZ …";
   try{const p=(await loadPlz()).get(v);if(!p){m.textContent="Die PLZ "+v+" kenne ich nicht.";return}
-    loc=v===HOME.plz?HOME:{plz:v,lat:p[0],lon:p[1]};try{localStorage.setItem("funcup-ort",JSON.stringify(loc))}catch{}
+    loc={plz:v,lat:p[0],lon:p[1]};try{localStorage.setItem("funcup-ort",JSON.stringify(loc))}catch{}
     if(S.reach>=YMAX){S.reach=150;$("reach").value=150;try{localStorage.setItem("funcup-umkreis",150)}catch{}}
     relocate();wall();render();tell();$("plz").blur();
     const n=UP.filter(base).length;m.textContent=n+(n===1?" offener Wettkampf":" offene Wettkämpfe")+" im Umkreis von PLZ "+v+"."}
